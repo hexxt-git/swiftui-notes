@@ -11,7 +11,9 @@ import SwiftUI
 struct food_notesApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NavigationStack {
+                ContentView().navigationTitle("Notes").navigationBarTitleDisplayMode(.inline)
+            }
         }
     }
 }

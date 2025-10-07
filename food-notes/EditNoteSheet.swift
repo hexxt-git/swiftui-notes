@@ -4,6 +4,7 @@ struct EditNoteSheet: View {
     @Binding var isPresented: Bool
     @Binding var editingName: String
     @Binding var editingNote: String
+    @Binding var editingColor: Color
     let onSave: () -> Void
     let onCancel: () -> Void
 
@@ -28,6 +29,8 @@ struct EditNoteSheet: View {
                 }
             }
             Spacer().frame(height: 10)
+            ColorPicker("Color", selection: $editingColor)
+            Spacer().frame(height: 10)
             HStack {
                 Spacer()
                 Button("Cancel") {
@@ -48,11 +51,13 @@ struct EditNoteSheet: View {
     @State @Previewable var isPresented = true
     @State @Previewable var editingName = "Sample Name"
     @State @Previewable var editingNote = "Sample Note"
+    @State @Previewable var editingColor: Color = .blue
 
     return EditNoteSheet(
         isPresented: $isPresented,
         editingName: $editingName,
         editingNote: $editingNote,
+        editingColor: $editingColor,
         onSave: {},
         onCancel: {}
     )

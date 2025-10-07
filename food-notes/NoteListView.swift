@@ -5,6 +5,7 @@ struct NoteListView: View {
     let onEditNote: (Int) -> Void
     let onDuplicateNote: (Int) -> Void
     let onDeleteNote: (Int) -> Void
+    let onToggleComplete: (Int) -> Void
 
     var body: some View {
         ZStack {
@@ -20,8 +21,23 @@ struct NoteListView: View {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         HStack(alignment: .top) {
                             VStack(alignment: .leading) {
-                                Text(item.name).fontWeight(.semibold)
-                                Text(item.note).font(.caption)
+                                HStack() {
+                                    Toggle("", isOn: Binding(
+                                        get: { item.isCompleted },
+                                        set: { _ in onToggleComplete(index) }
+                                    ))
+                                    .toggleStyle(CheckboxToggleStyle())
+                                    
+                                    Text(item.name)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(item.color)
+                                        .strikethrough(item.isCompleted)
+                                        .opacity(item.isCompleted ? 0.6 : 1.0)
+                                }
+                                Text(item.note)
+                                    .font(.caption)
+                                    .strikethrough(item.isCompleted)
+                                    .opacity(item.isCompleted ? 0.6 : 1.0)
                                 Spacer()
                                 Text(item.time).font(.caption2)
                             }
@@ -39,7 +55,7 @@ struct NoteListView: View {
                             }
                         }
                         .padding(12)
-                        .background(.background)
+                        .background(item.color.opacity(0.1))
                         .cornerRadius(10)
                         .transition(
                             .asymmetric(
@@ -57,13 +73,27 @@ struct NoteListView: View {
 
 #Preview {
     @State @Previewable var items = [
-        Item(name: "Sample Note", note: "This is a sample note", time: "10:30 AM")
+        Item(name: "Sample Note", note: "This is a sample note", color: .blue, time: "10:30 AM")
     ]
 
     return NoteListView(
         items: $items,
         onEditNote: { _ in },
         onDuplicateNote: { _ in },
-        onDeleteNote: { _ in }
+        onDeleteNote: { _ in },
+        onToggleComplete: { _ in }
     )
+}
+
+struct CheckboxToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(action: {
+            configuration.isOn.toggle()
+        }) {
+            Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
+                .foregroundColor(configuration.isOn ? .blue : .gray)
+                .font(.system(size: 20))
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
 }
